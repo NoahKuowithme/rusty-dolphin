@@ -11,6 +11,10 @@ Dolphin 26.08.1 混合版實驗：保留 KDE Dolphin 的 Qt 介面與事件流�
   - Graphify 導覽圖在 `dolphin-hybrid/map/graphify-out/graph.html`。
 - [`rust-core/`](rust-core/)：Rust 靜態庫 `rfcore`（C ABI：檔案比對、重複檔分組、目錄掃描、封面讀取、索引）與 `qt/` 內使用它的外掛原始碼。
 
+## 效能比較
+
+[1 萬與 10 萬筆實測](dolphin-hybrid/bench/results.md) · [重跑方法與範圍](dolphin-hybrid/bench/README.md) · [逐輪數據](dolphin-hybrid/bench/samples.jsonl)
+
 ## 建置與測試
 
 需要 Dolphin 26.08.1 對應的 Qt 6、KF6 開發套件、Rust 與 CMake/Ninja。`dolphin-hybrid/debs/uris` 記錄使用的 Ubuntu 套件版本與雜湊；`dolphin-hybrid/fetch.py` 會下載並解開到 `deps/`。
@@ -23,7 +27,7 @@ bash verify.sh
 `verify.sh` 沿用工作目錄的 `deps/`、Qt 與 `rust-core/target/release/librfcore.a`；請先建置 `rust-core`（`cargo build --release --locked`）。測試在 bwrap、Xvfb 及獨立 D-Bus 下執行，使用暫存家目錄與 Breeze Light，截圖和日誌會寫入新增的 `gui-*` 資料夾。已加入 [Baloo、BalooWidgets 和 Konsole KPart](dolphin-hybrid/integration/README.md)，建置前請先在 dolphin-hybrid 下執行 `bash integration/prepare.sh`。尚未編入 PackageKitQt6。
 
 - `phase2/count.sh` 可對照原版與新版 worker；測試資料、產物與日誌未納入版控。
-- 舊版字串排序可用多執行緒，尚未量測變更的效能；本專案只驗功能等價，未證明 Rust 比 Qt 快。
+- 原版字串排序可用多執行緒，混合版也改變了演算法與索引策略。測試結果只適用於指定的檔案模型操作。
 - 新模型變更 Dolphin 私有類別布局，測試時必須使用同次編譯的程式與私有庫，不要覆蓋系統函式庫。
 
 ## 授權
