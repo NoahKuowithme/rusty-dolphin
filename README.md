@@ -20,7 +20,7 @@ cd rusty-dolphin/dolphin-hybrid
 bash verify.sh
 ```
 
-`verify.sh` 沿用工作目錄的 `deps/`、Qt 與 `rust-core/target/release/librfcore.a`；請先建置 `rust-core`（`cargo build --release --locked`）。測試在 bwrap、Xvfb 及獨立 D-Bus 下執行，使用暫存家目錄與 Breeze Light，截圖和日誌會寫入新增的 `gui-*` 資料夾。未編入 Baloo、BalooWidgets 與 PackageKitQt6。
+`verify.sh` 沿用工作目錄的 `deps/`、Qt 與 `rust-core/target/release/librfcore.a`；請先建置 `rust-core`（`cargo build --release --locked`）。測試在 bwrap、Xvfb 及獨立 D-Bus 下執行，使用暫存家目錄與 Breeze Light，截圖和日誌會寫入新增的 `gui-*` 資料夾。已加入 [Baloo、BalooWidgets 和 Konsole KPart](dolphin-hybrid/integration/README.md)，建置前請先在 dolphin-hybrid 下執行 `bash integration/prepare.sh`。尚未編入 PackageKitQt6。
 
 - `phase2/count.sh` 可對照原版與新版 worker；測試資料、產物與日誌未納入版控。
 - 舊版字串排序可用多執行緒，尚未量測變更的效能；本專案只驗功能等價，未證明 Rust 比 Qt 快。

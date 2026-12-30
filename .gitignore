@@ -16,3 +16,12 @@
 *.o
 *.a
 *.so
+
+/dolphin-hybrid/integration/deps/
+/dolphin-hybrid/integration/debs/*.deb
+/dolphin-hybrid/integration/init-db
+/dolphin-hybrid/integration/*.log
+/dolphin-hybrid/integration/database.h
+/dolphin-hybrid/integration/databasedbis.h
+/dolphin-hybrid/integration/document.h
+/dolphin-hybrid/integration/global.h

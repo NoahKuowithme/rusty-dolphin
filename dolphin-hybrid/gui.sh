@@ -11,7 +11,7 @@ if [[ "$0" != /gui.sh ]]; then
     fi
     out=$(mktemp -d "$root/gui-XXXXXX")
     echo "$out"
-    exec timeout 45 bwrap --unshare-all --die-with-parent --clearenv \
+    exec timeout 65 bwrap --unshare-all --die-with-parent --clearenv \
         --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
         --ro-bind /dev/null /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kded/kded_plasma_welcome.so \
         --ro-bind /etc/fonts /etc/fonts --ro-bind /etc/ld.so.cache /etc/ld.so.cache \
@@ -22,6 +22,8 @@ if [[ "$0" != /gui.sh ]]; then
         --proc /proc --dev /dev --tmpfs /tmp --tmpfs /home --dir /home/test --dir /run/user \
         --setenv LANG zh_TW.UTF-8 --setenv USER test --setenv HOME /home/test --setenv PATH /usr/bin:/bin \
         --setenv XDG_RUNTIME_DIR /run/user --chdir /home/test --ro-bind "$root/gui.sh" /gui.sh \
+        --ro-bind "$root/integration/deps/usr" /extras --ro-bind "$root/integration/init-db" /hybrid/init-db \
+        --ro-bind "$root/integration/index-sample.sh" /hybrid/index-sample.sh \
         --ro-bind "$root/build/bin" /hybrid/bin "${plugin[@]}" --bind "$out" /out /bin/bash /gui.sh
 fi
 
@@ -43,15 +45,19 @@ if [[ -x /hybrid/bin/kfileitemmodeltest ]]; then
     tail -3 /out/model.log
 fi
 cp /usr/share/color-schemes/BreezeLight.colors .config/kdeglobals
-printf 'Dolphin + Rust\n' > "雙欄 A/Sample.txt"
+printf 'Dolphin + Rust rustindexmarker\n' > "雙欄 A/Sample.txt"
 cp "雙欄 A/Sample.txt" B/
 printf 'Other\n' > B/Other.txt
+export SHELL=/bin/bash XDG_DATA_DIRS=/extras/share:/usr/share
+export LD_LIBRARY_PATH=/hybrid/bin:/extras/lib/x86_64-linux-gnu
+export QT_PLUGIN_PATH=/extras/lib/x86_64-linux-gnu/qt6/plugins
+bash /hybrid/index-sample.sh "$HOME/雙欄 A" "$HOME/雙欄 A/Sample.txt" > /out/index.log
 args=()
 if [[ -f /plugins/generic/librftools.so ]]; then
-    export QT_PLUGIN_PATH=/plugins
+    export QT_PLUGIN_PATH=/plugins:$QT_PLUGIN_PATH
     args=(-plugin rftools)
 fi
-LD_LIBRARY_PATH=/hybrid/bin /hybrid/bin/dolphin "${args[@]}" --new-window --split "$HOME/雙欄 A" "$HOME/B" >/out/dolphin.log 2>&1 &
+/hybrid/bin/dolphin "${args[@]}" --new-window --split "$HOME/雙欄 A" "$HOME/B" >/out/dolphin.log 2>&1 &
 pid=$!
 capture() { xwd -root -silent | convert xwd:- "/out/$1.png"; }
 trap 'tail -n 15 /out/dolphin.log >&2; capture failed' ERR
@@ -84,6 +90,17 @@ if (( ${#args[@]} )); then
     sleep .3
     echo 'Shift+F2 雙欄比較視窗通過'
 fi
+xdotool windowfocus --sync "$id" key 70
+sleep 1
+capture terminal
+grep -m1 '/extras/.*konsolepart.so' "/proc/$pid/maps"
+xdotool type --delay 35 'pwd > /out/terminal-cwd'
+xdotool key Return
+sleep .8
+capture command
+grep -Fx "$HOME/雙欄 A" /out/terminal-cwd
+xdotool key 70
+sleep .5
 printf 'second\n' > "雙欄 A/Other.txt"
 sleep .8
 xdotool windowfocus --sync "$id" key ctrl+i
@@ -99,5 +116,11 @@ xdotool type --delay 50 'Sample'
 xdotool key Return
 sleep 2
 capture search
+xdotool key ctrl+l
+sleep .3
+xdotool key ctrl+a ctrl+c
+sleep .3
+xclip -selection clipboard -o > /out/search-url
+grep -q "^baloosearch:" /out/search-url
 kill -0 "$pid"
 echo '已擷取 Ctrl+I 過濾與 Ctrl+F 搜尋結果，請核對 filter.png 和 search.png'

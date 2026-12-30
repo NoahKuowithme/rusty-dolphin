@@ -2,6 +2,8 @@
 set -eu
 cd "$(dirname "$0")"
 export TMPDIR="$PWD"
+bash integration/build-init.sh
+bash integration/test-index.sh
 bash configure.sh >configure.log 2>&1
 ninja -C build -j6 dolphin kfileitemmodeltest
 rustc --edition=2024 --test filter.rs -o filter-tests

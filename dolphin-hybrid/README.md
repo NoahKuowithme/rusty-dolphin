@@ -6,7 +6,7 @@
 
 - source/src/kitemviews/private/kfileitemmodelfilter.cpp 的 matchesPattern 在純文字模式直接呼叫 filter.rs。Qt 提供 UTF-16 與原有小寫轉換。保留預設 Glob、Regex、MIME、Ctrl+F、KIO。測試設定才預選純文字。
 - source/src/CMakeLists.txt 將 PIC Rust 物件連入 dolphinprivate。Graphify 的 map/graphify-out/graph.html 供導覽，跨語言連結另以 nm、objdump 與 KDE 測試驗證。
-- plugin 是另外編譯的 Rust Core 外掛副本，只接受 /hybrid/bin/dolphin。使用工作目錄既有 rust-core/target/release/librfcore.a。未編入選用的 Baloo、BalooWidgets 和 PackageKitQt6。
+- plugin 是另外編譯的 Rust Core 外掛副本，只接受 /hybrid/bin/dolphin。使用工作目錄既有 rust-core/target/release/librfcore.a。已加入 [Baloo 和 Konsole KPart](integration/README.md)，仍未編入 PackageKitQt6。
 - 本次只驗功能等價，未證明 Rust 比 Qt 快。Rust 的逐窗比對在高度重複的長字串可能較慢。
 
 ## 在目前工作目錄重測
