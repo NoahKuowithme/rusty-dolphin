@@ -2,6 +2,15 @@
 set -eu
 cd "$(dirname "$0")"
 root=$PWD
+# Use KDE's current XWayland cursor, even if the parent still has an old theme.
+if command -v xrdb >/dev/null && [ -n "${DISPLAY:-}" ]; then
+    resources=$(xrdb -query 2>/dev/null | grep '^Xcursor\.' || true)
+    theme=$(printf '%s\n' "$resources" | sed -n 's/^Xcursor.theme:[[:space:]]*//p')
+    size=$(printf '%s\n' "$resources" | sed -n 's/^Xcursor.size:[[:space:]]*//p')
+    if [ -n "$theme" ]; then export XCURSOR_THEME="$theme"; fi
+    if [ -n "$size" ]; then export XCURSOR_SIZE="$size"; fi
+fi
+export XCURSOR_PATH="$HOME/.icons:$HOME/.local/share/icons:${XCURSOR_PATH:-/usr/local/share/icons:/usr/share/icons:/usr/share/pixmaps}"
 profile=$(mktemp -d "$root/dark-XXXXXX")
 mkdir -p "$profile"/{.config,.local/share/kxmlgui5/dolphin,.local/share/icons,.local/state,.cache,files}
 cp /usr/share/color-schemes/OpalFruitsDark.colors "$profile/.config/kdeglobals"
