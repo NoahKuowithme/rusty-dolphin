@@ -1,0 +1,12 @@
+[package]
+name = "rfcore"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+sha2 = "=0.11.3"
+symphonia = {version="=0.5.5", default-features=false, features=["mp3","flac","isomp4"]}
+image = {version="=0.25.10", default-features=false, features=["jpeg","png"]}
